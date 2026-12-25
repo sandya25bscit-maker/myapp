@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [89bf460] - 2026-12-25 15:42:17 IST
+
+- **Progression**: `f494c57` --> `82564ed` --> `89bf460`
+- **Old Commit Hash**: `f494c57`
+- **New Commit Hash**: `89bf460`
+- **Timestamp (IST)**: `2026-12-25 15:42:17 IST`
+- **Commit Message**: `feat(m2): add children and authorized pickup roster with codewords`
+- **Screenshot**: `assets/screenshots/02-people-roster.png`
+
+### Progression Summary
+Implemented Milestone M2 (11 files changed, 1,176 insertions): full Children and Authorized Contacts CRUD under features/people/.
+Built ChildCard (medical/allergy banners, dismissal gate, linked adults), ContactCard (priority badge, tap-to-copy phone, masked verification codeword with reveal/copy toggles), and validated ChildFormScreen/ContactFormScreen with random codeword generator.
+Added optional initialTabIndex (?tab=N) support to AppShell and PickupSafeApp, plus controller unlink-on-delete tests and PeopleScreen widget tests.
+Verified flutter analyze (No issues found), flutter test (8/8 passed), and captured assets/screenshots/02-people-roster.png (73,860 bytes) from Chrome.
+
+### Keylogger Report
+No .log file is present in setup/keylogger/Windows/logs/; the directory currently contains only .gitkeep.
+No keylogger session output was available to reconstruct or compare against Milestone M2.
+Run the Windows keylogger in setup/keylogger/Windows/ before future milestones to capture session logs for comparison.
+
+---
+
 ## [f494c57] - 2026-12-25 15:25:34 IST
 
 - **Progression**: `df09bc9` --> `a5b3cc3` --> `f494c57`
