@@ -99,4 +99,29 @@ void main() {
     expect(find.text('Check official school or civic alert first'),
         findsOneWidget);
   });
+
+  testWidgets('Sites tab shows primary site and allows switching primary',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final controller =
+        PickupPlanController(PickupPlanRepository(LocalStorageService(prefs)));
+
+    await tester.pumpWidget(
+      PickupSafeApp(controller: controller, initialTabIndex: 3),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Oakridge East Gate'), findsOneWidget);
+    expect(find.text('Greenfield Community Hall'), findsOneWidget);
+    expect(find.text('PRIMARY SITE'), findsOneWidget);
+
+    final setPrimaryBtn = find.text('Set as Primary').first;
+    await tester.ensureVisible(setPrimaryBtn);
+    await tester.pumpAndSettle();
+    await tester.tap(setPrimaryBtn);
+    await tester.pumpAndSettle();
+
+    expect(controller.state.primarySite?.name, 'Greenfield Community Hall');
+  });
 }

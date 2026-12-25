@@ -5,6 +5,7 @@ import 'package:pickup_safe/data/pickup_plan_repository.dart';
 import 'package:pickup_safe/models/authorized_contact.dart';
 import 'package:pickup_safe/models/checklist_item.dart';
 import 'package:pickup_safe/models/child_profile.dart';
+import 'package:pickup_safe/models/pickup_site.dart';
 import 'package:pickup_safe/state/pickup_plan_controller.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -106,5 +107,40 @@ void main() {
 
     await controller.deleteChecklistItem('chk-c1');
     expect(controller.state.checklist.any((i) => i.id == 'chk-c1'), isFalse);
+  });
+
+  test('setting or deleting primary site preserves single-primary invariant',
+      () async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final controller =
+        PickupPlanController(PickupPlanRepository(LocalStorageService(prefs)));
+
+    await controller.setPrimarySite('site-2');
+    expect(
+      controller.state.sites.where((s) => s.isPrimary).map((s) => s.id),
+      ['site-2'],
+    );
+
+    await controller.deleteSite('site-2');
+    expect(
+      controller.state.sites.where((s) => s.isPrimary).length,
+      1,
+    );
+
+    await controller.upsertSite(
+      const PickupSite(
+        id: 'site-new',
+        name: 'West Library Plaza',
+        type: SiteType.backupReunification,
+        address: '45 Main St',
+        directions: 'Meet near bike racks.',
+        isPrimary: true,
+      ),
+    );
+    expect(
+      controller.state.sites.where((s) => s.isPrimary).map((s) => s.id),
+      ['site-new'],
+    );
   });
 }
