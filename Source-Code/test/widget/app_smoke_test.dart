@@ -76,4 +76,27 @@ void main() {
 
     expect(find.text('CEDAR-74'), findsOneWidget);
   });
+
+  testWidgets('Plan tab toggles checklist items and switches to During phase',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final controller =
+        PickupPlanController(PickupPlanRepository(LocalStorageService(prefs)));
+
+    await tester.pumpWidget(
+      PickupSafeApp(controller: controller, initialTabIndex: 2),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Before-Incident Preparedness'), findsOneWidget);
+    expect(find.text('5 of 8 done'), findsOneWidget);
+
+    await tester.tap(find.text('During (0/7)'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('During-Incident Action Guide'), findsOneWidget);
+    expect(find.text('Check official school or civic alert first'),
+        findsOneWidget);
+  });
 }

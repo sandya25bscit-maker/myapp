@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pickup_safe/data/local_storage_service.dart';
 import 'package:pickup_safe/data/pickup_plan_repository.dart';
 import 'package:pickup_safe/models/authorized_contact.dart';
+import 'package:pickup_safe/models/checklist_item.dart';
 import 'package:pickup_safe/models/child_profile.dart';
 import 'package:pickup_safe/state/pickup_plan_controller.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -74,5 +75,36 @@ void main() {
 
     await controller.deleteChild('ch-test');
     expect(controller.state.children.any((c) => c.id == 'ch-test'), isFalse);
+  });
+
+  test('checklist toggle, custom add, delete, and phase reset persist cleanly',
+      () async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final controller =
+        PickupPlanController(PickupPlanRepository(LocalStorageService(prefs)));
+
+    final beforeInitial = controller.state.readiness.beforeCompleted;
+    await controller.toggleChecklistItem('chk-b6');
+    expect(controller.state.readiness.beforeCompleted, beforeInitial + 1);
+
+    await controller.addChecklistItem(
+      const ChecklistItem(
+        id: 'chk-c1',
+        phase: PlanPhase.during,
+        title: 'Carry spare glasses',
+        guidance: 'Check backpack pocket before leaving.',
+        category: 'Medical',
+        isCustom: true,
+        order: 99,
+      ),
+    );
+    expect(controller.state.checklist.any((i) => i.id == 'chk-c1'), isTrue);
+
+    await controller.resetChecklistPhase(PlanPhase.before);
+    expect(controller.state.readiness.beforeCompleted, 0);
+
+    await controller.deleteChecklistItem('chk-c1');
+    expect(controller.state.checklist.any((i) => i.id == 'chk-c1'), isFalse);
   });
 }
