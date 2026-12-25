@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [cb08a46] - 2026-12-25 15:51:46 IST
+
+- **Progression**: `89bf460` --> `cb8f52f` --> `cb08a46`
+- **Old Commit Hash**: `89bf460`
+- **New Commit Hash**: `cb08a46`
+- **Timestamp (IST)**: `2026-12-25 15:51:46 IST`
+- **Commit Message**: `feat(m3): add Before and During incident checklists with custom steps`
+- **Screenshot**: `assets/screenshots/03-incident-plan.png`
+
+### Progression Summary
+Implemented Milestone M3 (6 files changed, 557 insertions): interactive Before-Incident and During-Incident checklists under features/plan/.
+Added PlanScreen with phase counts and progress bar, ChecklistTile with completion timestamps and expandable guidance, and AddStepSheet for custom steps.
+Added reset confirmation for running new seasonal drills, plus controller tests and PlanScreen widget tests.
+Verified flutter analyze (No issues found), flutter test (10/10 passed), and captured assets/screenshots/03-incident-plan.png (93,945 bytes) from Chrome.
+
+### Keylogger Report
+No .log file is present in setup/keylogger/Windows/logs/; the directory currently contains only .gitkeep.
+No keylogger session output was available to reconstruct or compare against Milestone M3.
+Run the Windows keylogger in setup/keylogger/Windows/ before future milestones to capture session logs for comparison.
+
+---
+
 ## [89bf460] - 2026-12-25 15:42:17 IST
 
 - **Progression**: `f494c57` --> `82564ed` --> `89bf460`
