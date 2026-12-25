@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [2d8e486] - 2026-12-25 18:24:30 IST
+
+- **Progression**: `e922fef` --> `7ffffdf` --> `2d8e486`
+- **Old Commit Hash**: `e922fef`
+- **New Commit Hash**: `2d8e486`
+- **Timestamp (IST)**: `2026-12-25 18:24:30 IST`
+- **Commit Message**: `update android Gradle configuration`
+
+### Progression Summary
+Updated `Source-Code/android/gradle.properties` to lower the Gradle JVM heap limit from 8 GB to 1536 MB and Metaspace from 4 GB to 512 MB.
+Added `org.gradle.workers.max=2` to prevent out-of-memory Gradle daemon crashes on a 3 GB RAM Windows host.
+Verified `flutter build apk --release` (`49.1 MB`) and `flutter build appbundle --release` (`48.74 MB`) succeed with this configuration.
+
+### Keylogger Report
+No `.log` file is present in `setup/keylogger/Windows/logs/`; `check.ps1` reports `BUILT no` because `klog.exe` is missing.
+`klog_main.cpp` remains source-only because the Visual Studio "Desktop development with C++" workload is not installed on this machine.
+No keylogger session output was available to compare against commit `2d8e486`.
+
+---
+
 ## [e922fef] - 2026-12-25 16:20:29 IST
 
 - **Progression**: `5c21847` --> `87f9e6f` --> `e922fef`
