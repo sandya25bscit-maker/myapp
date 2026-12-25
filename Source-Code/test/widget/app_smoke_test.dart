@@ -49,4 +49,31 @@ void main() {
     expect(find.text('INCIDENT MODE ACTIVE'), findsOneWidget);
     expect(find.text('Stand Down Mode'), findsOneWidget);
   });
+
+  testWidgets('People tab shows children, switches to contacts, toggles codeword',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final controller =
+        PickupPlanController(PickupPlanRepository(LocalStorageService(prefs)));
+
+    await tester.pumpWidget(
+      PickupSafeApp(controller: controller, initialTabIndex: 1),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Aarav Patel'), findsOneWidget);
+    expect(find.text('Diya Patel'), findsOneWidget);
+
+    await tester.tap(find.text('Authorized (3)'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Maya Patel'), findsOneWidget);
+    expect(find.text('CEDAR-74'), findsNothing);
+
+    await tester.tap(find.byTooltip('Show codeword').first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('CEDAR-74'), findsOneWidget);
+  });
 }

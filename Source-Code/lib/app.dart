@@ -9,9 +9,11 @@ class PickupSafeApp extends StatelessWidget {
   const PickupSafeApp({
     super.key,
     required this.controller,
+    this.initialTabIndex = 0,
   });
 
   final PickupPlanController controller;
+  final int initialTabIndex;
 
   @override
   Widget build(BuildContext context) {
@@ -26,7 +28,7 @@ class PickupSafeApp extends StatelessWidget {
             theme: AppTheme.light(),
             darkTheme: AppTheme.dark(),
             themeMode: controller.themeMode,
-            home: const AppShell(),
+            home: AppShell(initialIndex: initialTabIndex),
           );
         },
       ),

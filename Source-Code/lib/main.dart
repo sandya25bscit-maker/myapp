@@ -12,5 +12,6 @@ Future<void> main() async {
   final storage = LocalStorageService(prefs);
   final repository = PickupPlanRepository(storage);
   final controller = PickupPlanController(repository);
-  runApp(PickupSafeApp(controller: controller));
+  final tabParam = int.tryParse(Uri.base.queryParameters['tab'] ?? '') ?? 0;
+  runApp(PickupSafeApp(controller: controller, initialTabIndex: tabParam));
 }
