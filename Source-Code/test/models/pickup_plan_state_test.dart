@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pickup_safe/core/utils/plan_exporter.dart';
 import 'package:pickup_safe/data/sample_seed_data.dart';
 import 'package:pickup_safe/models/pickup_plan_state.dart';
 
@@ -38,5 +39,15 @@ void main() {
     const empty = PickupPlanState();
     expect(empty.readiness.totalScore, 0);
     expect(empty.primarySite, isNull);
+  });
+
+  test('PlanExporter renders plain-text emergency summary', () {
+    final seed = SampleSeedData.build(now: DateTime(2026, 12, 25, 10, 0));
+    final text = PlanExporter.toPlainText(seed);
+
+    expect(text, contains('PICKUPSAFE EMERGENCY CHILD PICKUP PLAN'));
+    expect(text, contains('Aarav Patel'));
+    expect(text, contains('CEDAR-74'));
+    expect(text, contains('[PRIMARY] Oakridge East Gate'));
   });
 }

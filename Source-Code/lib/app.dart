@@ -10,10 +10,14 @@ class PickupSafeApp extends StatelessWidget {
     super.key,
     required this.controller,
     this.initialTabIndex = 0,
+    this.openSettingsOnStart = false,
+    this.overrideThemeMode,
   });
 
   final PickupPlanController controller;
   final int initialTabIndex;
+  final bool openSettingsOnStart;
+  final ThemeMode? overrideThemeMode;
 
   @override
   Widget build(BuildContext context) {
@@ -27,8 +31,11 @@ class PickupSafeApp extends StatelessWidget {
             debugShowCheckedModeBanner: false,
             theme: AppTheme.light(),
             darkTheme: AppTheme.dark(),
-            themeMode: controller.themeMode,
-            home: AppShell(initialIndex: initialTabIndex),
+            themeMode: overrideThemeMode ?? controller.themeMode,
+            home: AppShell(
+              initialIndex: initialTabIndex,
+              openSettingsOnStart: openSettingsOnStart,
+            ),
           );
         },
       ),

@@ -5,13 +5,19 @@ import '../features/home/home_screen.dart';
 import '../features/logs/logs_screen.dart';
 import '../features/people/people_screen.dart';
 import '../features/plan/plan_screen.dart';
+import '../features/settings/settings_sheet.dart';
 import '../features/sites/sites_screen.dart';
 import '../state/plan_scope.dart';
 
 class AppShell extends StatefulWidget {
-  const AppShell({super.key, this.initialIndex = 0});
+  const AppShell({
+    super.key,
+    this.initialIndex = 0,
+    this.openSettingsOnStart = false,
+  });
 
   final int initialIndex;
+  final bool openSettingsOnStart;
 
   @override
   State<AppShell> createState() => _AppShellState();
@@ -24,6 +30,20 @@ class _AppShellState extends State<AppShell> {
   void initState() {
     super.initState();
     _selectedIndex = widget.initialIndex.clamp(0, 4);
+    if (widget.openSettingsOnStart) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _openSettings(context);
+      });
+    }
+  }
+
+  void _openSettings(BuildContext context) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (_) => const SettingsSheet(),
+    );
   }
 
   static const List<String> _titles = [
@@ -87,6 +107,11 @@ class _AppShellState extends State<AppShell> {
                   ? Icons.light_mode_outlined
                   : Icons.dark_mode_outlined,
             ),
+          ),
+          IconButton(
+            tooltip: 'Settings & export',
+            onPressed: () => _openSettings(context),
+            icon: const Icon(Icons.tune_outlined),
           ),
           const SizedBox(width: 4),
         ],

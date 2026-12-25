@@ -147,4 +147,26 @@ void main() {
     expect(find.text('PRIMARY REUNIFICATION SITE'), findsOneWidget);
     expect(find.text('CEDAR-74'), findsOneWidget);
   });
+
+  testWidgets('Settings sheet opens and switches theme mode to dark',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final controller =
+        PickupPlanController(PickupPlanRepository(LocalStorageService(prefs)));
+
+    await tester.pumpWidget(PickupSafeApp(controller: controller));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Settings & export'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Settings & Export'), findsOneWidget);
+    expect(find.text('Copy Plan Summary'), findsOneWidget);
+
+    await tester.tap(find.text('Dark'));
+    await tester.pumpAndSettle();
+
+    expect(controller.themeMode, ThemeMode.dark);
+  });
 }

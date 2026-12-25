@@ -12,6 +12,22 @@ Future<void> main() async {
   final storage = LocalStorageService(prefs);
   final repository = PickupPlanRepository(storage);
   final controller = PickupPlanController(repository);
-  final tabParam = int.tryParse(Uri.base.queryParameters['tab'] ?? '') ?? 0;
-  runApp(PickupSafeApp(controller: controller, initialTabIndex: tabParam));
+  final qp = Uri.base.queryParameters;
+  final tabParam = int.tryParse(qp['tab'] ?? '') ?? 0;
+  final openSettings = qp['settings'] == '1';
+  final overrideTheme = switch (qp['theme']) {
+    'dark' => ThemeMode.dark,
+    'light' => ThemeMode.light,
+    _ => null,
+  };
+  if (overrideTheme != null) {
+    await controller.setThemeMode(overrideTheme);
+  }
+  runApp(
+    PickupSafeApp(
+      controller: controller,
+      initialTabIndex: tabParam,
+      openSettingsOnStart: openSettings,
+    ),
+  );
 }
