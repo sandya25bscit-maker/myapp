@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [e922fef] - 2026-12-25 16:20:29 IST
+
+- **Progression**: `5c21847` --> `87f9e6f` --> `e922fef`
+- **Old Commit Hash**: `5c21847`
+- **New Commit Hash**: `e922fef`
+- **Timestamp (IST)**: `2026-12-25 16:20:29 IST`
+- **Commit Message**: `feat(m6): add dark theme settings, plan export, and polish`
+- **Screenshot**: `assets/screenshots/06-dark-theme-and-settings.png`
+
+### Progression Summary
+Implemented Milestone M6 (8 files changed, 386 insertions): SettingsSheet, PlanExporter, and dark theme polish.
+Added persisted Light/Dark/System appearance controls, Copy Plan Summary and Preview Text dialog, privacy note, and confirmed Reset to Sample Data.
+Wired Settings & Export into AppShell AppBar and added optional ?settings=1 and ?theme=dark|light preview query parameters in main.dart.
+Verified flutter analyze (No issues found), flutter test (16/16 passed), and captured assets/screenshots/06-dark-theme-and-settings.png (111,351 bytes) from Chrome.
+
+### Keylogger Report
+No .log file is present in setup/keylogger/Windows/logs/; the directory currently contains only .gitkeep.
+No keylogger session output was available to reconstruct or compare against Milestone M6.
+Run the Windows keylogger in setup/keylogger/Windows/ before future commits to capture session logs for comparison.
+
+---
+
 ## [5c21847] - 2026-12-25 16:11:13 IST
 
 - **Progression**: `c05eeba` --> `3e86766` --> `5c21847`
