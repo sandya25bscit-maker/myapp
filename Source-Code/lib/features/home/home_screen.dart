@@ -5,6 +5,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/date_formatters.dart';
 import '../../core/widgets/section_header.dart';
 import '../../state/plan_scope.dart';
+import '../incident/incident_mode_screen.dart';
 import 'widgets/incident_banner.dart';
 import 'widgets/readiness_card.dart';
 
@@ -39,7 +40,17 @@ class HomeScreen extends StatelessWidget {
                 isActive: state.incidentModeActive,
                 primarySiteName: primarySite?.name,
                 onToggle: controller.toggleIncidentMode,
-                onOpenPlan: () => onNavigateToTab(2),
+                onOpenPlan: () {
+                  if (state.incidentModeActive) {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => const IncidentModeScreen(),
+                      ),
+                    );
+                  } else {
+                    onNavigateToTab(2);
+                  }
+                },
               ),
               const SizedBox(height: AppSpacing.md),
               ReadinessCard(breakdown: breakdown),

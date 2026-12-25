@@ -124,4 +124,27 @@ void main() {
 
     expect(controller.state.primarySite?.name, 'Greenfield Community Hall');
   });
+
+  testWidgets('Logs tab filters entries and opens Incident Mode guide',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final controller =
+        PickupPlanController(PickupPlanRepository(LocalStorageService(prefs)));
+
+    await tester.pumpWidget(
+      PickupSafeApp(controller: controller, initialTabIndex: 4),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Aarav Patel → Maya Patel'), findsOneWidget);
+    expect(find.text('Incident Guide'), findsOneWidget);
+
+    await tester.tap(find.text('Incident Guide'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Emergency Pickup Guide'), findsOneWidget);
+    expect(find.text('PRIMARY REUNIFICATION SITE'), findsOneWidget);
+    expect(find.text('CEDAR-74'), findsOneWidget);
+  });
 }

@@ -5,6 +5,7 @@ import 'package:pickup_safe/data/pickup_plan_repository.dart';
 import 'package:pickup_safe/models/authorized_contact.dart';
 import 'package:pickup_safe/models/checklist_item.dart';
 import 'package:pickup_safe/models/child_profile.dart';
+import 'package:pickup_safe/models/handoff_log_entry.dart';
 import 'package:pickup_safe/models/pickup_site.dart';
 import 'package:pickup_safe/state/pickup_plan_controller.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -142,5 +143,34 @@ void main() {
       controller.state.sites.where((s) => s.isPrimary).map((s) => s.id),
       ['site-new'],
     );
+  });
+
+  test('handoff logs add sorted newest-first and delete cleanly', () async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final controller =
+        PickupPlanController(PickupPlanRepository(LocalStorageService(prefs)));
+
+    final countBefore = controller.state.logs.length;
+    await controller.addLogEntry(
+      HandoffLogEntry(
+        id: 'log-new',
+        childId: 'ch-1',
+        childName: 'Aarav Patel',
+        pickedUpByName: 'Maya Patel',
+        siteName: 'Oakridge East Gate',
+        codeVerified: true,
+        idVerified: true,
+        isDrill: false,
+        timestamp: DateTime.now().add(const Duration(minutes: 5)),
+        notes: 'Test incident handoff.',
+      ),
+    );
+
+    expect(controller.state.logs.length, countBefore + 1);
+    expect(controller.state.logs.first.id, 'log-new');
+
+    await controller.deleteLogEntry('log-new');
+    expect(controller.state.logs.length, countBefore);
   });
 }
