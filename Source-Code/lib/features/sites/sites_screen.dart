@@ -1,10 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/security/role_permissions.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/empty_state_view.dart';
 import '../../core/widgets/section_header.dart';
+import '../../models/auth_user.dart';
 import '../../models/pickup_site.dart';
+import '../../state/auth_scope.dart';
 import '../../state/plan_scope.dart';
+import 'rally_zone_board_screen.dart';
 import 'site_form_screen.dart';
 import 'widgets/site_card.dart';
 
@@ -52,6 +56,9 @@ class SitesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = PlanScope.of(context);
+    final auth = AuthScope.maybeOf(context);
+    final role = auth?.currentUser?.role ?? UserRole.parentGuardian;
+    final perms = RolePermissions(role);
     final sites = [...controller.state.sites]
       ..sort((a, b) => (b.isPrimary ? 1 : 0).compareTo(a.isPrimary ? 1 : 0));
 
@@ -67,10 +74,27 @@ class SitesScreen extends StatelessWidget {
                 title: 'Reunification & Safe Sites (${sites.length})',
                 subtitle:
                     'Save at least one primary gate and one backup location off campus.',
-                trailing: FilledButton.icon(
-                  onPressed: () => _openForm(context),
-                  icon: const Icon(Icons.add),
-                  label: const Text('Add Site'),
+                trailing: Wrap(
+                  spacing: AppSpacing.xs,
+                  children: [
+                    OutlinedButton.icon(
+                      onPressed: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => const RallyZoneBoardScreen(),
+                          ),
+                        );
+                      },
+                      icon: const Icon(Icons.flag_outlined, size: 18),
+                      label: const Text('Rally Zones'),
+                    ),
+                    if (perms.canManageSites)
+                      FilledButton.icon(
+                        onPressed: () => _openForm(context),
+                        icon: const Icon(Icons.add),
+                        label: const Text('Add Site'),
+                      ),
+                  ],
                 ),
               ),
               const SizedBox(height: AppSpacing.md),
@@ -81,8 +105,11 @@ class SitesScreen extends StatelessWidget {
                         title: 'No pickup sites saved',
                         message:
                             'Add your primary school gate and a backup reunification hall.',
-                        actionLabel: 'Add Site',
-                        onAction: () => _openForm(context),
+                        actionLabel:
+                            perms.canManageSites ? 'Add Site' : null,
+                        onAction: perms.canManageSites
+                            ? () => _openForm(context)
+                            : null,
                       )
                     : ListView.separated(
                         itemCount: sites.length,
@@ -92,10 +119,15 @@ class SitesScreen extends StatelessWidget {
                           final site = sites[index];
                           return SiteCard(
                             site: site,
-                            onSetPrimary: () =>
-                                controller.setPrimarySite(site.id),
-                            onEdit: () => _openForm(context, existing: site),
-                            onDelete: () => _confirmDelete(context, site),
+                            onSetPrimary: perms.canManageSites
+                                ? () => controller.setPrimarySite(site.id)
+                                : () {},
+                            onEdit: perms.canManageSites
+                                ? () => _openForm(context, existing: site)
+                                : () {},
+                            onDelete: perms.canManageSites
+                                ? () => _confirmDelete(context, site)
+                                : () {},
                           );
                         },
                       ),

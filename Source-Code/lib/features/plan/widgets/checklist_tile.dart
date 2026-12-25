@@ -5,6 +5,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/date_formatters.dart';
 import '../../../core/widgets/status_badge.dart';
 import '../../../models/checklist_item.dart';
+import '../../../state/plan_scope.dart';
 
 class ChecklistTile extends StatefulWidget {
   const ChecklistTile({
@@ -32,14 +33,20 @@ class _ChecklistTileState extends State<ChecklistTile> {
     final textTheme = Theme.of(context).textTheme;
     final colors = context.pickupColors;
     final isDuring = item.phase == PlanPhase.during;
+    final reducedMotion =
+        PlanScope.maybeOf(context)?.state.reducedMotion ?? false;
 
-    return Card(
-      color: item.isCompleted
-          ? colors.readyContainer.withValues(alpha: 0.25)
-          : colorScheme.surfaceContainerLowest,
-      shape: RoundedRectangleBorder(
+    return AnimatedContainer(
+      duration: reducedMotion
+          ? Duration.zero
+          : const Duration(milliseconds: 220),
+      curve: Curves.easeOut,
+      decoration: BoxDecoration(
+        color: item.isCompleted
+            ? colors.readyContainer.withValues(alpha: 0.25)
+            : colorScheme.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
-        side: BorderSide(
+        border: Border.all(
           color: item.isCompleted
               ? colors.ready.withValues(alpha: 0.45)
               : colorScheme.outlineVariant.withValues(alpha: 0.65),

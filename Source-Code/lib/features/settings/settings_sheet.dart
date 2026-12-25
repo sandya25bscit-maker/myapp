@@ -1,10 +1,14 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/l10n/app_strings.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/plan_exporter.dart';
+import '../../core/widgets/offline_status_badge.dart';
+import '../../state/auth_scope.dart';
 import '../../state/plan_scope.dart';
+import 'theme_selection_screen.dart';
 
 class SettingsSheet extends StatelessWidget {
   const SettingsSheet({super.key});
@@ -151,6 +155,155 @@ class SettingsSheet extends StatelessWidget {
               onSelectionChanged: (values) =>
                   controller.setThemeMode(values.first),
             ),
+            const SizedBox(height: AppSpacing.sm),
+            OutlinedButton.icon(
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => const ThemeSelectionScreen(),
+                  ),
+                );
+              },
+              icon: const Icon(Icons.palette_outlined),
+              label: Text(
+                'Calming Themes (${controller.calmingTheme.label})',
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Text(
+              'Language & Plain Language',
+              style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            DropdownButtonFormField<AppLanguage>(
+              initialValue: controller.state.appLanguage,
+              decoration: const InputDecoration(
+                prefixIcon: Icon(Icons.translate_rounded),
+                labelText: 'App Language',
+              ),
+              items: AppLanguage.values
+                  .map(
+                    (lang) => DropdownMenuItem(
+                      value: lang,
+                      child: Text(lang.label),
+                    ),
+                  )
+                  .toList(),
+              onChanged: (lang) {
+                if (lang != null) controller.setAppLanguage(lang);
+              },
+            ),
+            SwitchListTile(
+              value: controller.state.plainLanguageMode,
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Plain Language Mode'),
+              subtitle: const Text('Use short, easy-to-read instructions'),
+              onChanged: controller.setPlainLanguageMode,
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Text(
+              'Accessibility & Sensory',
+              style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+            ),
+            Row(
+              children: [
+                const Text('Font Size'),
+                Expanded(
+                  child: Slider(
+                    value: controller.state.fontScale,
+                    min: 0.9,
+                    max: 1.35,
+                    divisions: 9,
+                    label: '${(controller.state.fontScale * 100).round()}%',
+                    onChanged: controller.setFontScale,
+                  ),
+                ),
+              ],
+            ),
+            SwitchListTile(
+              value: controller.state.reducedMotion,
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Reduced Motion'),
+              subtitle: const Text('Minimize animated transitions'),
+              onChanged: controller.setReducedMotion,
+            ),
+            SwitchListTile(
+              value: controller.state.lowStimulusMode,
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Low-Stimulus Theme'),
+              subtitle: const Text('Soften colors for sensory comfort'),
+              onChanged: controller.setLowStimulusMode,
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Text(
+              'Privacy & Offline Storage',
+              style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            const OfflineStatusBadge(),
+            const SizedBox(height: AppSpacing.xs),
+            SwitchListTile(
+              value: controller.state.biometricLockEnabled,
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Biometric Quick Lock'),
+              subtitle: const Text('Require device unlock when supported'),
+              onChanged: controller.setBiometricLockEnabled,
+            ),
+            Wrap(
+              spacing: AppSpacing.sm,
+              runSpacing: AppSpacing.sm,
+              children: [
+                OutlinedButton.icon(
+                  onPressed: () async {
+                    final pinCtrl = TextEditingController();
+                    final saved = await showDialog<String>(
+                      context: context,
+                      builder: (ctx) => AlertDialog(
+                        title: Text(
+                          controller.state.hasChildEditPin
+                              ? 'Update Child Edit PIN'
+                              : 'Set Child Edit PIN',
+                        ),
+                        content: TextField(
+                          controller: pinCtrl,
+                          obscureText: true,
+                          keyboardType: TextInputType.number,
+                          decoration: const InputDecoration(
+                            labelText: '4+ digit PIN (blank to clear)',
+                          ),
+                        ),
+                        actions: [
+                          TextButton(
+                            onPressed: () => Navigator.of(ctx).pop(),
+                            child: const Text('Cancel'),
+                          ),
+                          FilledButton(
+                            onPressed: () =>
+                                Navigator.of(ctx).pop(pinCtrl.text),
+                            child: const Text('Save PIN'),
+                          ),
+                        ],
+                      ),
+                    );
+                    pinCtrl.dispose();
+                    if (saved != null) {
+                      await controller.setChildEditPin(saved);
+                    }
+                  },
+                  icon: const Icon(Icons.pin_outlined),
+                  label: Text(
+                    controller.state.hasChildEditPin
+                        ? 'Update Child PIN'
+                        : 'Set Child Edit PIN',
+                  ),
+                ),
+                OutlinedButton.icon(
+                  onPressed: controller.markSyncedNow,
+                  icon: const Icon(Icons.sync_rounded),
+                  label: const Text('Mark Synced'),
+                ),
+              ],
+            ),
             const SizedBox(height: AppSpacing.lg),
             Text(
               'Share or Print Plan',
@@ -209,9 +362,85 @@ class SettingsSheet extends StatelessWidget {
               icon: const Icon(Icons.restore_outlined),
               label: const Text('Reset to Sample Data'),
             ),
+            if (AuthScope.maybeOf(context) != null) ...[
+              const SizedBox(height: AppSpacing.lg),
+              const Divider(height: 1),
+              const SizedBox(height: AppSpacing.md),
+              _AccountSessionSection(
+                onCloseSheet: () => Navigator.of(context).pop(),
+              ),
+            ],
           ],
         ),
       ),
+    );
+  }
+}
+
+class _AccountSessionSection extends StatelessWidget {
+  const _AccountSessionSection({required this.onCloseSheet});
+
+  final VoidCallback onCloseSheet;
+
+  @override
+  Widget build(BuildContext context) {
+    final auth = AuthScope.of(context);
+    final user = auth.currentUser;
+    final textTheme = Theme.of(context).textTheme;
+    final colorScheme = Theme.of(context).colorScheme;
+
+    if (user != null) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            'Account & Session',
+            style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            '${user.fullName} · ${user.role.label}',
+            style: textTheme.bodySmall?.copyWith(
+              color: colorScheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          OutlinedButton.icon(
+            onPressed: () async {
+              onCloseSheet();
+              await auth.logout();
+            },
+            icon: const Icon(Icons.logout_rounded),
+            label: const Text('Sign Out'),
+          ),
+        ],
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          'Offline Emergency Access',
+          style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          'Viewing local emergency plan without an active sign-in session.',
+          style: textTheme.bodySmall?.copyWith(
+            color: colorScheme.onSurfaceVariant,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        FilledButton.icon(
+          onPressed: () {
+            onCloseSheet();
+            auth.exitOfflineEmergencyView();
+          },
+          icon: const Icon(Icons.login_rounded),
+          label: const Text('Go to Sign In'),
+        ),
+      ],
     );
   }
 }

@@ -23,8 +23,11 @@ class _ContactFormScreenState extends State<ContactFormScreen> {
   late final TextEditingController _relationshipController;
   late final TextEditingController _phoneController;
   late final TextEditingController _codeController;
+  late final TextEditingController _availabilityController;
   late final TextEditingController _notesController;
   late ContactPriority _priority;
+  late ContactCategory _category;
+  late bool _isAuthorized;
   late bool _requiresPhotoId;
 
   static const _words = [
@@ -47,8 +50,13 @@ class _ContactFormScreenState extends State<ContactFormScreen> {
         TextEditingController(text: e?.relationship ?? '');
     _phoneController = TextEditingController(text: e?.phone ?? '');
     _codeController = TextEditingController(text: e?.verificationCode ?? '');
+    _availabilityController = TextEditingController(
+      text: e?.availability ?? 'Available on call',
+    );
     _notesController = TextEditingController(text: e?.notes ?? '');
     _priority = e?.priority ?? ContactPriority.backup;
+    _category = e?.category ?? ContactCategory.backupAdult;
+    _isAuthorized = e?.isAuthorized ?? true;
     _requiresPhotoId = e?.requiresPhotoId ?? true;
   }
 
@@ -58,6 +66,7 @@ class _ContactFormScreenState extends State<ContactFormScreen> {
     _relationshipController.dispose();
     _phoneController.dispose();
     _codeController.dispose();
+    _availabilityController.dispose();
     _notesController.dispose();
     super.dispose();
   }
@@ -79,6 +88,11 @@ class _ContactFormScreenState extends State<ContactFormScreen> {
       phone: _phoneController.text.trim(),
       verificationCode: _codeController.text.trim().toUpperCase(),
       priority: _priority,
+      category: _category,
+      availability: _availabilityController.text.trim().isEmpty
+          ? 'Available on call'
+          : _availabilityController.text.trim(),
+      isAuthorized: _isAuthorized,
       requiresPhotoId: _requiresPhotoId,
       notes: _notesController.text.trim(),
     );
@@ -123,6 +137,41 @@ class _ContactFormScreenState extends State<ContactFormScreen> {
                       textInputAction: TextInputAction.next,
                       validator: (v) =>
                           (v == null || v.trim().isEmpty) ? 'Required' : null,
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    DropdownButtonFormField<ContactCategory>(
+                      initialValue: _category,
+                      decoration: const InputDecoration(
+                        labelText: 'Trusted Circle Category',
+                        prefixIcon: Icon(Icons.group_outlined),
+                      ),
+                      items: ContactCategory.values
+                          .map(
+                            (c) => DropdownMenuItem(
+                              value: c,
+                              child: Text(c.label),
+                            ),
+                          )
+                          .toList(),
+                      onChanged: (v) {
+                        if (v != null) setState(() => _category = v);
+                      },
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    TextFormField(
+                      controller: _availabilityController,
+                      decoration: const InputDecoration(
+                        labelText: 'Availability (e.g. Weekdays after 3 PM)',
+                        prefixIcon: Icon(Icons.schedule_outlined),
+                      ),
+                      textInputAction: TextInputAction.next,
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    SwitchListTile(
+                      value: _isAuthorized,
+                      contentPadding: EdgeInsets.zero,
+                      title: const Text('Authorized for school pickup'),
+                      onChanged: (v) => setState(() => _isAuthorized = v),
                     ),
                     const SizedBox(height: AppSpacing.md),
                     TextFormField(

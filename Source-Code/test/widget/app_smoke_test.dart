@@ -17,29 +17,25 @@ void main() {
     await tester.pumpWidget(PickupSafeApp(controller: controller));
     await tester.pumpAndSettle();
 
-    expect(find.text('PickupSafe'), findsOneWidget);
+    expect(find.text('PickupSafe · Plan'), findsOneWidget);
     expect(find.text('87%'), findsOneWidget);
     expect(find.text('STANDBY · READY'), findsOneWidget);
 
     final navBar = find.byType(NavigationBar);
     expect(
-      find.descendant(of: navBar, matching: find.text('Home')),
-      findsOneWidget,
-    );
-    expect(
-      find.descendant(of: navBar, matching: find.text('People')),
-      findsOneWidget,
-    );
-    expect(
       find.descendant(of: navBar, matching: find.text('Plan')),
       findsOneWidget,
     );
     expect(
-      find.descendant(of: navBar, matching: find.text('Sites')),
+      find.descendant(of: navBar, matching: find.text('Respond')),
       findsOneWidget,
     );
     expect(
-      find.descendant(of: navBar, matching: find.text('Logs')),
+      find.descendant(of: navBar, matching: find.text('Circle')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: navBar, matching: find.text('Kit')),
       findsOneWidget,
     );
 
@@ -58,7 +54,7 @@ void main() {
         PickupPlanController(PickupPlanRepository(LocalStorageService(prefs)));
 
     await tester.pumpWidget(
-      PickupSafeApp(controller: controller, initialTabIndex: 1),
+      PickupSafeApp(controller: controller, initialTabIndex: 2),
     );
     await tester.pumpAndSettle();
 
@@ -66,6 +62,13 @@ void main() {
     expect(find.text('Diya Patel'), findsOneWidget);
 
     await tester.tap(find.text('Authorized (3)'));
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.text('Maya Patel'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('Maya Patel'), findsOneWidget);
@@ -85,8 +88,11 @@ void main() {
         PickupPlanController(PickupPlanRepository(LocalStorageService(prefs)));
 
     await tester.pumpWidget(
-      PickupSafeApp(controller: controller, initialTabIndex: 2),
+      PickupSafeApp(controller: controller, initialTabIndex: 0),
     );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Checklists'));
     await tester.pumpAndSettle();
 
     expect(find.text('Before-Incident Preparedness'), findsOneWidget);
@@ -112,9 +118,19 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    await tester.tap(find.text('Rally Sites'));
+    await tester.pumpAndSettle();
+
     expect(find.text('Oakridge East Gate'), findsOneWidget);
-    expect(find.text('Greenfield Community Hall'), findsOneWidget);
     expect(find.text('PRIMARY SITE'), findsOneWidget);
+    final greenfield = find.text('Greenfield Community Hall');
+    await tester.scrollUntilVisible(
+      greenfield,
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.pumpAndSettle();
+    expect(greenfield, findsOneWidget);
 
     final setPrimaryBtn = find.text('Set as Primary').first;
     await tester.ensureVisible(setPrimaryBtn);
@@ -133,7 +149,7 @@ void main() {
         PickupPlanController(PickupPlanRepository(LocalStorageService(prefs)));
 
     await tester.pumpWidget(
-      PickupSafeApp(controller: controller, initialTabIndex: 4),
+      PickupSafeApp(controller: controller, initialTabIndex: 3),
     );
     await tester.pumpAndSettle();
 

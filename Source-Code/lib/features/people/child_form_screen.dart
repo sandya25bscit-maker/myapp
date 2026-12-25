@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_spacing.dart';
+import '../../core/theme/app_theme.dart';
 import '../../models/authorized_contact.dart';
 import '../../models/child_profile.dart';
 
@@ -24,7 +25,12 @@ class _ChildFormScreenState extends State<ChildFormScreen> {
   late final TextEditingController _gradeController;
   late final TextEditingController _schoolController;
   late final TextEditingController _roomController;
+  late final TextEditingController _dismissalController;
   late final TextEditingController _medicalController;
+  late final TextEditingController _comfortController;
+  late final TextEditingController _specialController;
+  late final TextEditingController _primaryRallyController;
+  late final TextEditingController _backupRallyController;
   late final Set<String> _selectedContactIds;
 
   @override
@@ -35,7 +41,16 @@ class _ChildFormScreenState extends State<ChildFormScreen> {
     _gradeController = TextEditingController(text: e?.ageOrGrade ?? '');
     _schoolController = TextEditingController(text: e?.schoolOrGroup ?? '');
     _roomController = TextEditingController(text: e?.roomOrGate ?? '');
+    _dismissalController =
+        TextEditingController(text: e?.dismissalTime ?? '3:15 PM');
     _medicalController = TextEditingController(text: e?.medicalNotes ?? '');
+    _comfortController = TextEditingController(text: e?.comfortItems ?? '');
+    _specialController =
+        TextEditingController(text: e?.specialInstructions ?? '');
+    _primaryRallyController =
+        TextEditingController(text: e?.primaryRallyPoint ?? '');
+    _backupRallyController =
+        TextEditingController(text: e?.backupRallyPoint ?? '');
     _selectedContactIds = {...?e?.authorizedContactIds};
   }
 
@@ -45,7 +60,12 @@ class _ChildFormScreenState extends State<ChildFormScreen> {
     _gradeController.dispose();
     _schoolController.dispose();
     _roomController.dispose();
+    _dismissalController.dispose();
     _medicalController.dispose();
+    _comfortController.dispose();
+    _specialController.dispose();
+    _primaryRallyController.dispose();
+    _backupRallyController.dispose();
     super.dispose();
   }
 
@@ -58,7 +78,14 @@ class _ChildFormScreenState extends State<ChildFormScreen> {
       ageOrGrade: _gradeController.text.trim(),
       schoolOrGroup: _schoolController.text.trim(),
       roomOrGate: _roomController.text.trim(),
+      dismissalTime: _dismissalController.text.trim().isEmpty
+          ? '3:15 PM'
+          : _dismissalController.text.trim(),
       medicalNotes: _medicalController.text.trim(),
+      comfortItems: _comfortController.text.trim(),
+      specialInstructions: _specialController.text.trim(),
+      primaryRallyPoint: _primaryRallyController.text.trim(),
+      backupRallyPoint: _backupRallyController.text.trim(),
       authorizedContactIds: _selectedContactIds.toList(),
       updatedAt: DateTime.now(),
     );
@@ -68,10 +95,12 @@ class _ChildFormScreenState extends State<ChildFormScreen> {
   @override
   Widget build(BuildContext context) {
     final isEditing = widget.existing != null;
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(isEditing ? 'Edit Child Profile' : 'Add Child Profile'),
-      ),
+    return WarmHorizonSurface(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(
+          title: Text(isEditing ? 'Edit Child Profile' : 'Add Child Profile'),
+        ),
       body: Form(
         key: _formKey,
         child: ListView(
@@ -125,6 +154,51 @@ class _ChildFormScreenState extends State<ChildFormScreen> {
                       textInputAction: TextInputAction.next,
                       validator: (v) =>
                           (v == null || v.trim().isEmpty) ? 'Required' : null,
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    TextFormField(
+                      controller: _dismissalController,
+                      decoration: const InputDecoration(
+                        labelText: 'Dismissal time (e.g. 3:15 PM)',
+                        prefixIcon: Icon(Icons.schedule_rounded),
+                      ),
+                      textInputAction: TextInputAction.next,
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    TextFormField(
+                      controller: _comfortController,
+                      decoration: const InputDecoration(
+                        labelText: 'Comfort items (optional)',
+                        prefixIcon: Icon(Icons.toys_outlined),
+                      ),
+                      textInputAction: TextInputAction.next,
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    TextFormField(
+                      controller: _specialController,
+                      decoration: const InputDecoration(
+                        labelText: 'Special pickup instructions (optional)',
+                        prefixIcon: Icon(Icons.info_outline),
+                      ),
+                      textInputAction: TextInputAction.next,
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    TextFormField(
+                      controller: _primaryRallyController,
+                      decoration: const InputDecoration(
+                        labelText: 'Primary rally point',
+                        prefixIcon: Icon(Icons.flag_outlined),
+                      ),
+                      textInputAction: TextInputAction.next,
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    TextFormField(
+                      controller: _backupRallyController,
+                      decoration: const InputDecoration(
+                        labelText: 'Backup rally point',
+                        prefixIcon: Icon(Icons.outlined_flag_rounded),
+                      ),
+                      textInputAction: TextInputAction.next,
                     ),
                     const SizedBox(height: AppSpacing.md),
                     TextFormField(
@@ -186,6 +260,7 @@ class _ChildFormScreenState extends State<ChildFormScreen> {
             ),
           ],
         ),
+      ),
       ),
     );
   }

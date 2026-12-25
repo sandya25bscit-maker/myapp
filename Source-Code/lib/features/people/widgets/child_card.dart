@@ -13,12 +13,20 @@ class ChildCard extends StatelessWidget {
     required this.linkedContacts,
     required this.onEdit,
     required this.onDelete,
+    this.colorIndex = 0,
   });
 
   final ChildProfile child;
   final List<AuthorizedContact> linkedContacts;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
+  final int colorIndex;
+
+  static const List<List<Color>> _cardGradients = [
+    [Color(0xE6FFF4EA), Color(0xE6FFE0CC)],
+    [Color(0xE6E7F8F5), Color(0xE6CBEFE9)],
+    [Color(0xE6F3F7EC), Color(0xE6DCEAD2)],
+  ];
 
   String _initials(String name) {
     final parts =
@@ -36,8 +44,24 @@ class ChildCard extends StatelessWidget {
     final hasMedical = child.medicalNotes.trim().isNotEmpty &&
         !child.medicalNotes.toLowerCase().startsWith('none');
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final gradientColors = isDark
+        ? [
+            colorScheme.surfaceContainerHigh,
+            colorScheme.surfaceContainer,
+          ]
+        : _cardGradients[colorIndex % _cardGradients.length];
+
     return Card(
-      child: Padding(
+      clipBehavior: Clip.antiAlias,
+      child: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: gradientColors,
+          ),
+        ),
         padding: const EdgeInsets.all(AppSpacing.md),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -105,6 +129,12 @@ class ChildCard extends StatelessWidget {
                   foregroundColor: colorScheme.onSecondaryContainer,
                 ),
                 StatusBadge(
+                  label: 'Dismissal ${child.dismissalTime}',
+                  icon: Icons.schedule_rounded,
+                  backgroundColor: colorScheme.primaryContainer,
+                  foregroundColor: colorScheme.onPrimaryContainer,
+                ),
+                StatusBadge(
                   label:
                       '${linkedContacts.length} authorized ${linkedContacts.length == 1 ? 'adult' : 'adults'}',
                   icon: Icons.verified_user_outlined,
@@ -160,6 +190,60 @@ class ChildCard extends StatelessWidget {
                   ],
                 ),
               ),
+            ],
+            if (child.comfortItems.trim().isNotEmpty ||
+                child.specialInstructions.trim().isNotEmpty ||
+                child.primaryRallyPoint.trim().isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.sm),
+              if (child.comfortItems.trim().isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 4),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.toys_outlined, size: 15),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          'Comfort item: ${child.comfortItems}',
+                          style: textTheme.bodySmall,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              if (child.specialInstructions.trim().isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 4),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.info_outline, size: 15),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          'Pickup note: ${child.specialInstructions}',
+                          style: textTheme.bodySmall,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              if (child.primaryRallyPoint.trim().isNotEmpty ||
+                  child.backupRallyPoint.trim().isNotEmpty)
+                Row(
+                  children: [
+                    const Icon(Icons.flag_outlined, size: 15),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        'Rally: ${child.primaryRallyPoint.isNotEmpty ? child.primaryRallyPoint : 'Primary gate'}'
+                        '${child.backupRallyPoint.isNotEmpty ? ' · Backup: ${child.backupRallyPoint}' : ''}',
+                        style: textTheme.bodySmall?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
             ],
             if (linkedContacts.isNotEmpty) ...[
               const SizedBox(height: AppSpacing.sm),

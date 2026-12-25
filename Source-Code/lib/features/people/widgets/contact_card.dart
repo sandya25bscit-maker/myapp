@@ -121,6 +121,26 @@ class _ContactCardState extends State<ContactCard> {
                             backgroundColor: badgeBg,
                             foregroundColor: badgeFg,
                           ),
+                          StatusBadge(
+                            label: contact.category.label,
+                            icon: Icons.group_outlined,
+                            backgroundColor: colorScheme.secondaryContainer,
+                            foregroundColor: colorScheme.onSecondaryContainer,
+                          ),
+                          StatusBadge(
+                            label: contact.isAuthorized
+                                ? 'Authorized'
+                                : 'Pending',
+                            icon: contact.isAuthorized
+                                ? Icons.verified_outlined
+                                : Icons.hourglass_empty_rounded,
+                            backgroundColor: contact.isAuthorized
+                                ? colors.readyContainer
+                                : colors.warningContainer,
+                            foregroundColor: contact.isAuthorized
+                                ? colors.onReadyContainer
+                                : colors.onWarningContainer,
+                          ),
                           if (contact.requiresPhotoId)
                             StatusBadge(
                               label: 'Photo ID',
@@ -137,6 +157,13 @@ class _ContactCardState extends State<ContactCard> {
                             foregroundColor: colorScheme.onPrimaryContainer,
                           ),
                         ],
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'Availability: ${contact.availability}',
+                        style: textTheme.bodySmall?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
+                        ),
                       ),
                     ],
                   ),

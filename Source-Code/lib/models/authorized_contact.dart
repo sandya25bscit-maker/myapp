@@ -1,3 +1,21 @@
+enum ContactCategory {
+  parentGuardian('Parents & Guardians'),
+  backupAdult('Backup Pickup Adults'),
+  trustedNeighbor('Trusted Neighbors'),
+  emergencyContact('Emergency Contacts');
+
+  const ContactCategory(this.label);
+
+  final String label;
+
+  static ContactCategory fromName(String? value) {
+    return ContactCategory.values.firstWhere(
+      (e) => e.name == value,
+      orElse: () => ContactCategory.backupAdult,
+    );
+  }
+}
+
 enum ContactPriority {
   primary,
   backup,
@@ -25,6 +43,9 @@ class AuthorizedContact {
     required this.phone,
     required this.verificationCode,
     required this.priority,
+    this.category = ContactCategory.backupAdult,
+    this.availability = 'Available on call',
+    this.isAuthorized = true,
     this.requiresPhotoId = true,
     this.notes = '',
   });
@@ -35,6 +56,9 @@ class AuthorizedContact {
   final String phone;
   final String verificationCode;
   final ContactPriority priority;
+  final ContactCategory category;
+  final String availability;
+  final bool isAuthorized;
   final bool requiresPhotoId;
   final String notes;
 
@@ -45,6 +69,9 @@ class AuthorizedContact {
     String? phone,
     String? verificationCode,
     ContactPriority? priority,
+    ContactCategory? category,
+    String? availability,
+    bool? isAuthorized,
     bool? requiresPhotoId,
     String? notes,
   }) {
@@ -55,6 +82,9 @@ class AuthorizedContact {
       phone: phone ?? this.phone,
       verificationCode: verificationCode ?? this.verificationCode,
       priority: priority ?? this.priority,
+      category: category ?? this.category,
+      availability: availability ?? this.availability,
+      isAuthorized: isAuthorized ?? this.isAuthorized,
       requiresPhotoId: requiresPhotoId ?? this.requiresPhotoId,
       notes: notes ?? this.notes,
     );
@@ -67,18 +97,30 @@ class AuthorizedContact {
         'phone': phone,
         'verificationCode': verificationCode,
         'priority': priority.name,
+        'category': category.name,
+        'availability': availability,
+        'isAuthorized': isAuthorized,
         'requiresPhotoId': requiresPhotoId,
         'notes': notes,
       };
 
   factory AuthorizedContact.fromJson(Map<String, dynamic> json) {
+    final prio = ContactPriority.fromName(json['priority'] as String?);
+    final rawCategory = json['category'] as String?;
     return AuthorizedContact(
       id: json['id'] as String? ?? '',
       name: json['name'] as String? ?? '',
       relationship: json['relationship'] as String? ?? '',
       phone: json['phone'] as String? ?? '',
       verificationCode: json['verificationCode'] as String? ?? '',
-      priority: ContactPriority.fromName(json['priority'] as String?),
+      priority: prio,
+      category: rawCategory != null
+          ? ContactCategory.fromName(rawCategory)
+          : (prio == ContactPriority.primary
+              ? ContactCategory.parentGuardian
+              : ContactCategory.backupAdult),
+      availability: json['availability'] as String? ?? 'Available on call',
+      isAuthorized: json['isAuthorized'] as bool? ?? true,
       requiresPhotoId: json['requiresPhotoId'] as bool? ?? true,
       notes: json['notes'] as String? ?? '',
     );

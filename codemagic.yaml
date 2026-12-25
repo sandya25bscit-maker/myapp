@@ -1,0 +1,65 @@
+workflows:
+  ios-unsigned-check:
+    name: PickupSafe iOS Verification (No Signing)
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    environment:
+      flutter: stable
+      xcode: latest
+      cocoapods: default
+    scripts:
+      - name: Get Flutter packages
+        script: |
+          cd Source-Code
+          flutter pub get
+      - name: Run Flutter analyze & tests
+        script: |
+          cd Source-Code
+          flutter analyze
+          flutter test
+      - name: Build iOS Runner (no-codesign)
+        script: |
+          cd Source-Code
+          flutter build ios --release --no-codesign
+    artifacts:
+      - Source-Code/build/ios/iphoneos/Runner.app
+
+  ios-release-ipa:
+    name: PickupSafe iOS Release IPA (TestFlight / App Store)
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    integrations:
+      app_store_connect: codemagic
+    environment:
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.example.pickupSafe
+      flutter: stable
+      xcode: latest
+      cocoapods: default
+    scripts:
+      - name: Get Flutter packages
+        script: |
+          cd Source-Code
+          flutter pub get
+      - name: Set up code signing settings on Xcode project
+        script: |
+          xcode-project use-profiles --project Source-Code/ios/Runner.xcodeproj
+      - name: Run Flutter analyze & tests
+        script: |
+          cd Source-Code
+          flutter analyze
+          flutter test
+      - name: Build signed IPA
+        script: |
+          cd Source-Code
+          flutter build ipa --release \
+            --export-options-plist=/Users/builder/export_options.plist
+    artifacts:
+      - Source-Code/build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+      - Source-Code/flutter_drive.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true

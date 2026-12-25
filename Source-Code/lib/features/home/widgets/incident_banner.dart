@@ -104,9 +104,11 @@ class IncidentBanner extends StatelessWidget {
                     side: BorderSide(color: fg.withValues(alpha: 0.45)),
                   ),
                   onPressed: onOpenPlan,
-                  icon: const Icon(Icons.checklist_outlined),
+                  icon: const Icon(Icons.emergency_outlined),
                   label: Text(
-                    isActive ? 'Open During-Incident Steps' : 'Review Checklist',
+                    isActive
+                        ? 'Open During-Incident Steps'
+                        : 'Start Pickup Response',
                   ),
                 ),
               ],

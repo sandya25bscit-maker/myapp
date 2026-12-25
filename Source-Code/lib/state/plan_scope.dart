@@ -14,4 +14,8 @@ class PlanScope extends InheritedNotifier<PickupPlanController> {
     assert(scope != null, 'No PlanScope found in widget tree');
     return scope!.notifier!;
   }
+
+  static PickupPlanController? maybeOf(BuildContext context) {
+    return context.dependOnInheritedWidgetOfExactType<PlanScope>()?.notifier;
+  }
 }

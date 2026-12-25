@@ -3,9 +3,13 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/date_formatters.dart';
+import '../../core/utils/plan_gap_detector.dart';
+import '../../core/widgets/press_scale.dart';
 import '../../core/widgets/section_header.dart';
 import '../../state/plan_scope.dart';
 import '../incident/incident_mode_screen.dart';
+import '../people/one_time_pass_screen.dart';
+import '../sites/rally_zone_board_screen.dart';
 import 'widgets/incident_banner.dart';
 import 'widgets/readiness_card.dart';
 
@@ -13,9 +17,11 @@ class HomeScreen extends StatelessWidget {
   const HomeScreen({
     super.key,
     required this.onNavigateToTab,
+    this.onOpenChecklists,
   });
 
   final ValueChanged<int> onNavigateToTab;
+  final VoidCallback? onOpenChecklists;
 
   @override
   Widget build(BuildContext context) {
@@ -40,20 +46,44 @@ class HomeScreen extends StatelessWidget {
                 isActive: state.incidentModeActive,
                 primarySiteName: primarySite?.name,
                 onToggle: controller.toggleIncidentMode,
-                onOpenPlan: () {
-                  if (state.incidentModeActive) {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => const IncidentModeScreen(),
-                      ),
-                    );
-                  } else {
-                    onNavigateToTab(2);
+                onOpenPlan: () async {
+                  if (!state.incidentModeActive) {
+                    await controller.setIncidentMode(true);
                   }
+                  if (!context.mounted) return;
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => const IncidentModeScreen(),
+                    ),
+                  );
                 },
               ),
               const SizedBox(height: AppSpacing.md),
               ReadinessCard(breakdown: breakdown),
+              const SizedBox(height: AppSpacing.md),
+              _PlanGapSection(
+                gaps: PlanGapDetector.analyze(state),
+                onFix: (target) {
+                  switch (target) {
+                    case PlanGapTarget.circle:
+                    case PlanGapTarget.codeVault:
+                    case PlanGapTarget.children:
+                      onNavigateToTab(2);
+                    case PlanGapTarget.sites:
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => const RallyZoneBoardScreen(),
+                        ),
+                      );
+                    case PlanGapTarget.passes:
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => const OneTimePassScreen(),
+                        ),
+                      );
+                  }
+                },
+              ),
               const SizedBox(height: AppSpacing.lg),
               const SectionHeader(
                 title: 'Plan Snapshot',
@@ -76,14 +106,14 @@ class HomeScreen extends StatelessWidget {
                         label: 'Children',
                         value: '${state.children.length}',
                         subtitle: 'Profiles saved',
-                        onTap: () => onNavigateToTab(1),
+                        onTap: () => onNavigateToTab(2),
                       ),
                       _MetricTile(
                         icon: Icons.verified_user_outlined,
                         label: 'Authorized',
                         value: '${state.contacts.length}',
                         subtitle: 'With codewords',
-                        onTap: () => onNavigateToTab(1),
+                        onTap: () => onNavigateToTab(2),
                       ),
                       _MetricTile(
                         icon: Icons.location_on_outlined,
@@ -98,7 +128,13 @@ class HomeScreen extends StatelessWidget {
                         value:
                             '${breakdown.beforeCompleted}/${breakdown.beforeTotal}',
                         subtitle: 'Completed',
-                        onTap: () => onNavigateToTab(2),
+                        onTap: () {
+                          if (onOpenChecklists != null) {
+                            onOpenChecklists!();
+                          } else {
+                            onNavigateToTab(1);
+                          }
+                        },
                       ),
                     ],
                   );
@@ -116,23 +152,29 @@ class HomeScreen extends StatelessWidget {
                 children: [
                   _QuickActionChip(
                     icon: Icons.groups_outlined,
-                    label: 'View People & Codes',
-                    onTap: () => onNavigateToTab(1),
+                    label: 'View Circle & Codes',
+                    onTap: () => onNavigateToTab(2),
                   ),
                   _QuickActionChip(
                     icon: Icons.checklist_outlined,
                     label: 'Open Checklists',
-                    onTap: () => onNavigateToTab(2),
+                    onTap: () {
+                      if (onOpenChecklists != null) {
+                        onOpenChecklists!();
+                      } else {
+                        onNavigateToTab(1);
+                      }
+                    },
                   ),
                   _QuickActionChip(
-                    icon: Icons.location_on_outlined,
-                    label: 'Reunification Sites',
+                    icon: Icons.emergency_outlined,
+                    label: 'Respond Guide',
+                    onTap: () => onNavigateToTab(1),
+                  ),
+                  _QuickActionChip(
+                    icon: Icons.medical_services_outlined,
+                    label: 'Kit & Logs (${state.logs.length})',
                     onTap: () => onNavigateToTab(3),
-                  ),
-                  _QuickActionChip(
-                    icon: Icons.history_outlined,
-                    label: 'Handoff Log (${state.logs.length})',
-                    onTap: () => onNavigateToTab(4),
                   ),
                 ],
               ),
@@ -254,11 +296,113 @@ class _QuickActionChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ActionChip(
-      avatar: Icon(icon, size: 18),
-      label: Text(label),
-      onPressed: onTap,
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+    return PressScale(
+      onTap: onTap,
+      child: ActionChip(
+        avatar: Icon(icon, size: 18),
+        label: Text(label),
+        onPressed: onTap,
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      ),
+    );
+  }
+}
+
+class _PlanGapSection extends StatelessWidget {
+  const _PlanGapSection({
+    required this.gaps,
+    required this.onFix,
+  });
+
+  final List<PlanGap> gaps;
+  final ValueChanged<PlanGapTarget> onFix;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.pickupColors;
+    final textTheme = Theme.of(context).textTheme;
+
+    if (gaps.isEmpty) {
+      return Card(
+        child: ListTile(
+          leading: CircleAvatar(
+            backgroundColor: colors.readyContainer,
+            foregroundColor: colors.onReadyContainer,
+            child: const Icon(Icons.verified_rounded),
+          ),
+          title: const Text(
+            'Smart Plan Checker · All Clear',
+            style: TextStyle(fontWeight: FontWeight.w800),
+          ),
+          subtitle: const Text(
+            'No conflicts or gaps detected in your emergency pickup plan.',
+          ),
+        ),
+      );
+    }
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.auto_fix_high_outlined, color: colors.warning),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    'Smart Plan Checker (${gaps.length} ${gaps.length == 1 ? 'item' : 'items'})',
+                    style: textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            ...gaps.map(
+              (gap) => Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: colors.warningContainer.withValues(alpha: 0.45),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              gap.title,
+                              style: textTheme.bodyMedium?.copyWith(
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            Text(
+                              gap.description,
+                              style: textTheme.bodySmall,
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      FilledButton.tonal(
+                        onPressed: () => onFix(gap.target),
+                        child: Text(gap.actionLabel),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
