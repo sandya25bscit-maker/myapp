@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [5c21847] - 2026-12-25 16:11:13 IST
+
+- **Progression**: `c05eeba` --> `3e86766` --> `5c21847`
+- **Old Commit Hash**: `c05eeba`
+- **New Commit Hash**: `5c21847`
+- **Timestamp (IST)**: `2026-12-25 16:11:13 IST`
+- **Commit Message**: `feat(m5): add handoff logs and high-contrast Incident Mode guide`
+- **Screenshot**: `assets/screenshots/05-logs-and-incident-mode.png`
+
+### Progression Summary
+Implemented Milestone M5 (8 files changed, 856 insertions): handoff log recording/filtering under features/logs/ and full-screen IncidentModeScreen.
+Added LogsScreen (All/Drills/Incidents filter, Incident Guide launcher), LogEntryCard (verification pills), and AddLogSheet (codeword & photo ID checks).
+Built IncidentModeScreen with the primary reunification site callout, copyable verification codewords, and live-checkable during-incident steps, wired from HomeScreen.
+Verified flutter analyze (No issues found), flutter test (14/14 passed), and captured assets/screenshots/05-logs-and-incident-mode.png (62,260 bytes) from Chrome.
+
+### Keylogger Report
+No .log file is present in setup/keylogger/Windows/logs/; the directory currently contains only .gitkeep.
+No keylogger session output was available to reconstruct or compare against Milestone M5.
+Run the Windows keylogger in setup/keylogger/Windows/ before future milestones to capture session logs for comparison.
+
+---
+
 ## [c05eeba] - 2026-12-25 16:02:40 IST
 
 - **Progression**: `cb08a46` --> `97bcabe` --> `c05eeba`
