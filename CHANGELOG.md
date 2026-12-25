@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [f494c57] - 2026-12-25 15:25:34 IST
+
+- **Progression**: `df09bc9` --> `a5b3cc3` --> `f494c57`
+- **Old Commit Hash**: `df09bc9`
+- **New Commit Hash**: `f494c57`
+- **Timestamp (IST)**: `2026-12-25 15:25:34 IST`
+- **Commit Message**: `feat(m1): build app shell, persistence, theme, and Home dashboard`
+- **Screenshot**: `assets/screenshots/01-home-dashboard.png`
+
+### Progression Summary
+Implemented Milestone M1 (35 files changed, 2,532 insertions): Material 3 light/dark AppTheme with semantic PickupColors, shared_preferences offline JSON persistence, all 6 data models, SampleSeedData, and PickupPlanController.
+Migrated imports to package:material_ui/material_ui.dart (Flutter 3.50.4), updated Android/Web app labels to PickupSafe, and added the 5-tab NavigationBar shell.
+Built the Home Readiness Dashboard with IncidentBanner, circular 87% ReadinessCard breakdown, Plan Snapshot metrics, Quick Actions, and next drill reminder.
+Verified flutter analyze (No issues found), flutter test (6/6 passed), and captured assets/screenshots/01-home-dashboard.png (95,377 bytes) from Chrome.
+
+### Keylogger Report
+No .log file is present in setup/keylogger/Windows/logs/; the directory currently contains only .gitkeep.
+No keylogger session output was available to reconstruct or compare against Milestone M1.
+Run the Windows keylogger in setup/keylogger/Windows/ before future milestones to capture session logs for comparison.
+
+---
+
 ## [df09bc9] - 2026-12-25 14:59:44 IST
 
 - **Progression**: `3d83c07` --> `245d297` --> `df09bc9`
