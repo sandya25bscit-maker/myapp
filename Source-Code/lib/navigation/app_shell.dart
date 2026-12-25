@@ -1,10 +1,12 @@
-﻿import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
+import '../core/theme/app_theme.dart';
 import '../features/home/home_screen.dart';
 import '../features/logs/logs_screen.dart';
 import '../features/people/people_screen.dart';
 import '../features/plan/plan_screen.dart';
 import '../features/sites/sites_screen.dart';
+import '../state/plan_scope.dart';
 
 class AppShell extends StatefulWidget {
   const AppShell({super.key});
@@ -16,24 +18,78 @@ class AppShell extends StatefulWidget {
 class _AppShellState extends State<AppShell> {
   int _selectedIndex = 0;
 
-  static const List<Widget> _screens = [
-    HomeScreen(),
-    PeopleScreen(),
-    PlanScreen(),
-    SitesScreen(),
-    LogsScreen(),
+  static const List<String> _titles = [
+    'PickupSafe',
+    'People & Codes',
+    'Incident Plan',
+    'Pickup Sites',
+    'Handoff Logs',
   ];
+
+  void _goToTab(int index) {
+    setState(() => _selectedIndex = index);
+  }
 
   @override
   Widget build(BuildContext context) {
+    final controller = PlanScope.of(context);
+    final isIncident = controller.state.incidentModeActive;
+    final colors = context.pickupColors;
+    final brightness = Theme.of(context).brightness;
+
+    final screens = [
+      HomeScreen(onNavigateToTab: _goToTab),
+      const PeopleScreen(),
+      const PlanScreen(),
+      const SitesScreen(),
+      const LogsScreen(),
+    ];
+
     return Scaffold(
-      appBar: AppBar(title: const Text('PickupSafe')),
-      body: _screens[_selectedIndex],
+      appBar: AppBar(
+        title: Row(
+          children: [
+            Icon(
+              isIncident ? Icons.warning_amber_rounded : Icons.shield,
+              color: isIncident
+                  ? colors.urgent
+                  : Theme.of(context).colorScheme.primary,
+            ),
+            const SizedBox(width: 10),
+            Text(
+              _titles[_selectedIndex],
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+          ],
+        ),
+        actions: [
+          IconButton(
+            tooltip: brightness == Brightness.dark
+                ? 'Switch to light theme'
+                : 'Switch to dark theme',
+            onPressed: () {
+              controller.setThemeMode(
+                brightness == Brightness.dark
+                    ? ThemeMode.light
+                    : ThemeMode.dark,
+              );
+            },
+            icon: Icon(
+              brightness == Brightness.dark
+                  ? Icons.light_mode_outlined
+                  : Icons.dark_mode_outlined,
+            ),
+          ),
+          const SizedBox(width: 4),
+        ],
+      ),
+      body: IndexedStack(
+        index: _selectedIndex,
+        children: screens,
+      ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedIndex,
-        onDestinationSelected: (index) {
-          setState(() => _selectedIndex = index);
-        },
+        onDestinationSelected: _goToTab,
         destinations: const [
           NavigationDestination(
             icon: Icon(Icons.shield_outlined),

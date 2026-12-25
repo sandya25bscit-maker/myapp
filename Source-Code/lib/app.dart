@@ -1,20 +1,35 @@
-﻿import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'core/theme/app_theme.dart';
 import 'navigation/app_shell.dart';
+import 'state/pickup_plan_controller.dart';
+import 'state/plan_scope.dart';
 
 class PickupSafeApp extends StatelessWidget {
-  const PickupSafeApp({super.key});
+  const PickupSafeApp({
+    super.key,
+    required this.controller,
+  });
+
+  final PickupPlanController controller;
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'PickupSafe',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.light(),
-      darkTheme: AppTheme.dark(),
-      themeMode: ThemeMode.system,
-      home: const AppShell(),
+    return PlanScope(
+      controller: controller,
+      child: ListenableBuilder(
+        listenable: controller,
+        builder: (context, _) {
+          return MaterialApp(
+            title: 'PickupSafe',
+            debugShowCheckedModeBanner: false,
+            theme: AppTheme.light(),
+            darkTheme: AppTheme.dark(),
+            themeMode: controller.themeMode,
+            home: const AppShell(),
+          );
+        },
+      ),
     );
   }
 }
