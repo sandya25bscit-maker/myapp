@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [c05eeba] - 2026-12-25 16:02:40 IST
+
+- **Progression**: `cb08a46` --> `97bcabe` --> `c05eeba`
+- **Old Commit Hash**: `cb08a46`
+- **New Commit Hash**: `c05eeba`
+- **Timestamp (IST)**: `2026-12-25 16:02:40 IST`
+- **Commit Message**: `feat(m4): add pickup sites and reunification zones CRUD`
+- **Screenshot**: `assets/screenshots/04-pickup-sites.png`
+
+### Progression Summary
+Implemented Milestone M4 (6 files changed, 510 insertions): reunification and safe pickup sites CRUD under features/sites/.
+Added SitesScreen (sorted with primary site first), SiteCard (PRIMARY SITE highlight, directions, copy-address/phone chips, Set as Primary), and validated SiteFormScreen.
+Added controller tests verifying the single-primary invariant on set/upsert/delete and a Sites widget test.
+Verified flutter analyze (No issues found), flutter test (12/12 passed), and captured assets/screenshots/04-pickup-sites.png (101,938 bytes) from Chrome.
+
+### Keylogger Report
+No .log file is present in setup/keylogger/Windows/logs/; the directory currently contains only .gitkeep.
+No keylogger session output was available to reconstruct or compare against Milestone M4.
+Run the Windows keylogger in setup/keylogger/Windows/ before future milestones to capture session logs for comparison.
+
+---
+
 ## [cb08a46] - 2026-12-25 15:51:46 IST
 
 - **Progression**: `89bf460` --> `cb8f52f` --> `cb08a46`
